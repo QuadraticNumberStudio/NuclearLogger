@@ -1,7 +1,7 @@
 import requests
 import syslogic
 import StringManager
-
+import time
 address = "http://localhost:8785"
 
 data = {"Reactor" : {
@@ -22,6 +22,9 @@ data = {"Reactor" : {
     },
     "Turbine": {
         "All" : syslogic.Logic.PowerFromAllTurbines(address)
+    },
+    "Condenser": {
+        "PressureAlarm" : syslogic.Logic.CondenserPressure(address)
     }
 }
 StringManager.TimePer1H(address, data["Turbine"]["All"], data["Reactor"]["AVGPower"], data["Reactor"]["AVGRods"], data["Reactor"]["Boron"])
@@ -51,7 +54,7 @@ if res == 3:
 if res == -3:
     data["Reactor"]["Mcp2"] = 0
     data["Reactor"]["MCPData"] = -3
-StringManager.MCPCheck(address, data["Reactor"]["MCPData"])
 data["Reactor"]["MCPData"] = 0
 
 
+time.sleep(1)

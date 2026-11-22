@@ -1,5 +1,5 @@
 import requests
-import time
+
 RED = "\033[31m"
 GREEN = "\033[32m"
 YELLOW = "\033[33m"
@@ -28,14 +28,10 @@ def TimePer1H(address, FromTurbine, AVGPower, CRPos, Boron):
     else:
         print(f"[{timeStamp.text}] {timeDay.text}.0{c}.{d} {timeH.text}. Блок на мощности Э(т) = {round(AVGPower, 2)} МВт, Э(Э) = {FromTurbine} КВт. ОЗР(РР) = {CRPos}%, ОЗР(Бор) = {Boron} ppm")
 def Danger_RodsNotReachPos(address):
-    timeStamp = requests.get(address + "/?variable=TIME_STAMP")
-    order = requests.get(address + "/?variable=ROD_BANK_POS_0_ORDERED").text.replace(",", ".")
-    result = requests.get(address + "/?variable=RODS_POS_ACTUAL").text.replace(",", ".")
-    delta = float(order) - float(result)
-    time.sleep(1.5)
-    delta2 = float(order) - float(result)
-    if delta != delta2:
-        print(f"{RED}[{timeStamp.text}] Стержни не достигли заданной позиции. Команда = {requests.get(address + "/?variable=ROD_BANK_POS_0_ORDERED").text} текущая = {requests.get(address + "/?variable=RODS_POS_ACTUAL").text} {RESET} дельта = {delta2}")
+    timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
+    RODSALI = float(requests.get(address + "/?variable=RODS_ALIGNED").text.replace(",", "."))
+    if RODSALI != -1:
+        print(f"{RED}[{timeStamp.text}] Стержни не достигли заданной позиции. Команда = {requests.get(address + "/?variable=ROD_BANK_POS_0_ORDERED").text} текущая = {requests.get(address + "/?variable=RODS_POS_ACTUAL").text} {RESET}")
 def DangerWarning_PressurizerPressure(address, data):
     timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
     pressure = requests.get(address + "/?variable=PRESSURIZER_PRESSURE").text.replace(",", ".")
@@ -60,42 +56,30 @@ def TurbineBreaker(address, VCG):
     gen1 = requests.get(address + "/?variable=GENERATOR_1_V").text.replace(",", ".")
     gen2 = requests.get(address + "/?variable=GENERATOR_2_V").text.replace(",", ".")
     timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
-    sg2 = requests.get(address + "/?variable=STEAM_GEN_2_OUTLET").text.replace(",", ".")
-    sg1 = requests.get(address + "/?variable=STEAM_GEN_1_OUTLET").text.replace(",", ".")
-    sg0 = requests.get(address + "/?variable=STEAM_GEN_0_OUTLET").text.replace(",", ".")
+    sg2 = requests.get(address + "/?variable=COOLANT_SEC_2_PRESSURE").text.replace(",", ".")
+    sg1 = requests.get(address + "/?variable=COOLANT_SEC_1_PRESSURE").text.replace(",", ".")
+    sg0 = requests.get(address + "/?variable=COOLANT_SEC_0_PRESSURE").text.replace(",", ".")
     try:
         if not(float(sg2) <= 30):
-            if float(gen2) < 22000:
-                print(f"[{timeStamp}] V ТГ-3 Меньше 22000 V. Текущий вольтаж = {gen2}")
+            if float(gen2) < 21900:
+                print(f"{YELLOW}[{timeStamp}] V ТГ-3 Меньше 21900 V. Текущий вольтаж = {gen2}{RESET}")
     except:
         pass
     try:
         if not(float(sg1) <= 30):
-            if float(gen1) < 22000:
-                print(f"[{timeStamp}] V ТГ-2 Меньше 22000 V. Текущий вольтаж = {gen1}")    
+            if float(gen1) < 21900:
+                print(f"{YELLOW}[{timeStamp}] V ТГ-2 Меньше 21900 V. Текущий вольтаж = {gen1}{RESET}")    
     except:
         pass    
     try:
         if not(float(sg0) <= 30):
-            if float(gen0) < 22000:
-                print(f"[{timeStamp}] V ТГ-1 Меньше 22000 V. Текущий вольтаж = {gen0}")       
+            if float(gen0) < 21900:
+                print(f"{YELLOW}[{timeStamp}] V ТГ-1 Меньше 21900 V. Текущий вольтаж = {gen0}{RESET}")       
     except:
         pass         
 
-def MCPCheck(address, data):
-    timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
-    if data == 3:
-        print(f"[{timeStamp}] Включен в работу ГЦН 3 ")
-    if data == 2:
-        print(f"[{timeStamp}] Включен в работу ГЦН 2 ")
-    if data == 1:
-        print(f"[{timeStamp}] Включен в работу ГЦН 1 ")
-    if data == -1:
-        print(f"[{timeStamp}] Исключён из работы ГЦН 1 ")
-    if data == -2:
-        print(f"[{timeStamp}] Исключён из работы ГЦН 2 ")
-    if data == -3:
-        print(f"[{timeStamp}] Исключён из работы ГЦН 3 ")
+    
+
 def SGPressureHi(address, data): #DON'T USE IT!
     timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
     if data == 1:
@@ -108,5 +92,3 @@ def SGLevel(address, data): #DON'T USE IT!
     timeStamp = requests.get(address + "/?variable=TIME_STAMP").text.replace(",", ".")
     if data == 1:
         print(f"[{timeStamp}]")
-
-
